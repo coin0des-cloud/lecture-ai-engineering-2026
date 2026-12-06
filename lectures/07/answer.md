@@ -4,23 +4,73 @@
 
 <!-- アカウント ID・メールアドレス・トークン・パスワード・画面の URL は書かないでください。`aws sts get-caller-identity` の `Arn` にはメールアドレスが含まれるので貼りません。plan は、problem.md の STEP 3 の手順 5 のコマンド（`terraform show -no-color day7.tfplan | sed ...`）の結果から貼ります。終わらなかった STEP は、空欄のままでかまいません。 -->
 
-- STEP 3 の plan の最後の行：
+- STEP 3 の plan の最後の行：`Plan: 36 to add, 0 to change, 0 to destroy.`
 - STEP 3 の plan のうち、`aws_lambda_function.chat` のブロック（`# aws_lambda_function.chat will be created` の行から、対応する `}` まで）：
 
 ```text
+ # aws_lambda_function.chat will be created
+  + resource "aws_lambda_function" "chat" {
+      + architectures                  = (known after apply)
+      + arn                            = (known after apply)
+      + code_sha256                    = (known after apply)
+      + filename                       = "./.build/chat_lambda.zip"
+      + function_name                  = "simplechat-chat"
+      + handler                        = "index.lambda_handler"
+      + id                             = (known after apply)
+      + invoke_arn                     = (known after apply)
+      + last_modified                  = (known after apply)
+      + memory_size                    = 128
+      + package_type                   = "Zip"
+      + publish                        = false
+      + qualified_arn                  = (known after apply)
+      + qualified_invoke_arn           = (known after apply)
+      + region                         = "us-east-1"
+      + reserved_concurrent_executions = -1
+      + response_streaming_invoke_arn  = (known after apply)
+      + role                           = (known after apply)
+      + runtime                        = "python3.14"
+      + signing_job_arn                = (known after apply)
+      + signing_profile_version_arn    = (known after apply)
+      + skip_destroy                   = false
+      + source_code_hash               = "97za2F2JQ5p2DkQFhVZZKgsRebHPG5rElraaqnXIPoM="
+      + source_code_size               = (known after apply)
+      + tags_all                       = {
+          + "Environment" = "Dev"
+          + "ManagedBy"   = "Terraform"
+          + "Project"     = "simplechat"
+        }
+      + timeout                        = 30
+      + version                        = (known after apply)
+
+      + environment {
+          + variables = {
+              + "MODEL_ID"                = "us.amazon.nova-lite-v1:0"
+              + "SHARED_BEDROCK_ROLE_ARN" = "arn:aws:iam::<ACCOUNT_ID>:role/simplechat-shared-bedrock"
+            }
+        }
+
+      + ephemeral_storage (known after apply)
+
+      + logging_config (known after apply)
+
+      + tracing_config (known after apply)
+    }
 
 ```
 
-- STEP 4 の apply の最後の行：
-- STEP 4 の `cloudfront_distribution_id`：
-- STEP 5 のログイン前の API の結果（`curl` の 1 行目）：
+- STEP 4 の apply の最後の行：`Apply complete! Resources: 36 added, 0 changed, 0 destroyed.`
+- STEP 4 の `cloudfront_distribution_id`：`"E2PTOIOFESKVF2"`
+- STEP 5 のログイン前の API の結果（`curl` の 1 行目）：`HTTP/2 401 `
 - STEP 5 の Lambda のログ（STEP 5 の手順 7 のコマンドで表示された行）：
 
 ```text
+2026-12-06T16:38:28.455000+00:00 2026/12/06/[$LATEST]f87306df5b2c4265b40f7d5b387b2ee3 Using model: us.amazon.nova-lite-v1:0
+2026-12-06T16:38:30.337000+00:00 2026/12/06/[$LATEST]f87306df5b2c4265b40f7d5b387b2ee3 Bedrock response: {"output": {"message": {"content": [{"text": "申し訳ありませんが、私は最新の天気情報にアクセスする機能がありません。朝の天気については、お住まいの地域の天気予報ウェブサイトやアプリ、またはラジオやテレビの天気予報をご確認ください。以下にいくつかの一般的な方法を紹介します：\n\n1. **天気予報ウェブサイト**\n   - 気象庁（日本の場合）\n   - Weather.com\n   - Yahoo!天気\n   - Googleの天気検索\n\n2. **天気予報アプリ**\n   - ヤフー天気\n   - The Weather Channel\n   - AccuWeather\n   - 気象庁のアプリ\n\n3. **ラジオやテレビ**\n   - 朝のニュース番組\n   - ラジオの天気情報\n\nこれらのリソースを利用すれば、お住まいの地域の詳細な朝の天気予報を得ることができます。"}], "role": "assistant"}}, "stopReason": "end_turn", "usage": {"inputTokens": 7, "outputTokens": 188, "totalTokens": 195, "cacheReadInputTokenCount": 0, "cacheWriteInputTokenCount": 0}}
+2026-12-06T16:38:30.355000+00:00 2026/12/06/[$LATEST]f87306df5b2c4265b40f7d5b387b2ee3 REPORT RequestId: 332f1910-01ef-4b9a-a43a-131ce9287a08        Duration: 3807.85 ms    Billed Duration: 4150 ms        Memory Size: 128 MB     Max Memory Used: 90 MB  Init Duration: 341.80 ms
 
 ```
 
-- 気づき・疑問：
+- 気づき・疑問：天気について質問したが返答は得られず、ツール等は実装していないように見受けられた。
 
 ## 宿題
 
